@@ -2,7 +2,7 @@ CC = g++
 CFLAGS = -Wall -O2 -std=c++17 -pthread
 TARGET = dps150_fe
 
-MIDASSYS = /home/muon/Installs/midas
+MIDASSYS ?= $(error MIDASSYS not set. Export it, e.g. `export MIDASSYS=/path/to/midas`)
 CFLAGS += -I$(MIDASSYS)/include -I$(MIDASSYS)/mxml -I$(MIDASSYS)/mjson -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600
 
 SRCS = dps150_fe.cxx

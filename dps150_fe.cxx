@@ -9,6 +9,7 @@
 #include <string>
 #include <thread>
 
+#include <dirent.h>
 #include <fcntl.h>
 #include <termios.h>
 #include <unistd.h>
@@ -27,6 +28,24 @@
 #define DPS150_REG_VI    195
 #define DPS150_REG_OUT   219
 #define DPS150_MAX_DEV   4
+
+static std::string detect_default_serial() {
+    static const char* prefixes[] = {"ttyACM", "ttyUSB"};
+    DIR* d = opendir("/dev");
+    if (!d) return "/dev/ttyACM0";
+    struct dirent* e;
+    std::string found;
+    while ((e = readdir(d)) && found.empty()) {
+        for (const char* p : prefixes) {
+            if (strncmp(e->d_name, p, strlen(p)) == 0) {
+                found = std::string("/dev/") + e->d_name;
+                break;
+            }
+        }
+    }
+    closedir(d);
+    return found.empty() ? "/dev/ttyACM0" : found;
+}
 
 /*-- DPS150 device wrapper --------------------------------------------*/
 
@@ -243,7 +262,7 @@ INT frontend_init() {
     // Set string keys directly (odbxx mis-parses values starting with "/")
     midas::odb dev0;
     dev0.connect(bpath);
-    dev0["SerialPort"] = std::string("/dev/ttyACM0");
+    dev0["SerialPort"] = detect_default_serial();
     dev0["Status"] = std::string("Not connected");
   }
 
